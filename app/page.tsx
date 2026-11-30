@@ -12,7 +12,7 @@ const initialMemory:MemoryCell[]=[
 const decode=(word:number)=>({opcode:(word>>8)&15,operand:word&255});
 const names:Record<number,string>={1:"LDA",2:"STR",3:"ADD",4:"SUB"};
 const binary=(n:number,bits:number)=>n.toString(2).padStart(bits,"0");
-const initialCpu:Cpu={ci:5,rem:null,rdm:null,ri:null,acc:0,opcode:"Aguardando busca",operand:null,control:"Aguardando",busAddress:"—",busData:"—",busControl:"—",alu:"—"};
+const initialCpu:Cpu={ci:5,rem:null,rdm:0x102,ri:0x201,acc:0b000001100000,opcode:"Aguardando busca",operand:null,control:"Aguardando",busAddress:"—",busData:"—",busControl:"—",alu:"—"};
 
 function makeSteps(memory:MemoryCell[]):Step[]{
  const steps:Step[]=[];
