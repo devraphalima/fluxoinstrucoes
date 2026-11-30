@@ -18,9 +18,9 @@ function makeSteps(memory:MemoryCell[]):Step[]{
  const steps:Step[]=[];
  const push=(title:string,description:string,phase:string,action:(c:Cpu)=>Cpu)=>steps.push({title,description,phase,action});
  const read=(address:number,label:string)=>{
-  push("1.1 / Endereço no REM",`A UC copia o CI para o REM (${address.toString(16).toUpperCase().padStart(2,"0")}₁₆).`,"Busca",c=>({...c,rem:address,busAddress:address.toString(16).toUpperCase().padStart(2,"0"),control:"UC → REM",busControl:"Endereço disponível"}));
+  push("1.1 / Endereço no REM",`A UC copia o CI para o REM (${address.toString().padStart(2,"0")}₁₀).`,"Busca",c=>({...c,rem:address,busAddress:address.toString(16).toUpperCase().padStart(2,"0"),control:"UC → REM",busControl:"Endereço disponível"}));
   push("1.2 / Comando de leitura",`A UC solicita leitura da memória para buscar ${label}.`,"Busca",c=>({...c,control:"Leitura da memória",busControl:"MEMORY READ"}));
-  push("1.3 / Memória localiza a célula",`A memória consulta o endereço ${address.toString(16).toUpperCase().padStart(2,"0")}₁₆ presente no REM.`,"Busca",c=>({...c,control:"Memória acessando endereço",busAddress:address.toString(16).toUpperCase().padStart(2,"0")}));
+  push("1.3 / Memória localiza a célula",`A memória consulta o endereço ${address.toString().padStart(2,"0")}₁₀ presente no REM.`,"Busca",c=>({...c,control:"Memória acessando endereço",busAddress:address.toString(16).toUpperCase().padStart(2,"0")}));
   const value=memory.find(m=>m.address===address)?.value??0;
   push("1.4 / Dado no RDM",`A memória transfere o conteúdo da célula para o RDM: ${binary(value,12)}.`,"Busca",c=>({...c,rdm:value,busData:binary(value,12),control:"Memória → RDM"}));
   push("1.5 / Leitura concluída", "A memória sinaliza à UC que a leitura terminou.","Busca",c=>({...c,control:"Leitura concluída",busControl:"READ COMPLETE"}));
@@ -35,7 +35,7 @@ function makeSteps(memory:MemoryCell[]):Step[]{
   const fetched=read(address,"instrução");
   push("1.6 / RDM → RI",`A UC transfere a instrução de 12 bits do RDM para o RI.`,"Busca",c=>({...c,ri:fetched,control:"RDM → RI"}));
   push("2.1 / Incrementa CI",`A UC incrementa o CI em uma célula: ${address} + 1 = ${address+1}.`,"Incremento",c=>({...c,ci:address+1,control:"CI ← CI + 1"}));
-  push("3.1–3.3 / Decodificação",`O decodificador identifica opcode ${binary(opcode,4)} como ${mnemonic}. O operando indica o endereço ${operand.toString(16).toUpperCase().padStart(2,"0")}₁₆.`,"Decodificação",c=>({...c,opcode:mnemonic,operand,control:"Decodificador → UC",busControl:"Sinais de controle"}));
+  push("3.1–3.3 / Decodificação",`O decodificador identifica opcode ${binary(opcode,4)} como ${mnemonic}. O operando indica o endereço ${operand.toString().padStart(2,"0")}₁₀.`,"Decodificação",c=>({...c,opcode:mnemonic,operand,control:"Decodificador → UC",busControl:"Sinais de controle"}));
   if(opcode===1||opcode===3||opcode===4){
    read(operand,"operando");
    if(opcode===1) push("5.1 / Execução LDA",`A UC transfere o operando lido para o ACC: ACC ← ${operandValue}.`,"Execução",c=>({...c,acc:operandValue,alu:"Não utilizada (transferência)",control:"RDM → ACC"}));
@@ -70,15 +70,15 @@ export default function Home(){
   <header><a className="logo">CPU<span>LAB</span></a><span className="topnote">ARQUITETURA DE COMPUTADORES / MATERIAL 09</span><button className="secondary" onClick={()=>setShowGuide(v=>!v)}>Guia do ciclo</button></header>
   <section className="hero"><small>SIMULADOR DIDÁTICO · MODELO DO MATERIAL 09</small><h1>O caminho de uma <em>instrução</em></h1><p>Explore as micro-operações do ciclo de instrução, acompanhando registradores, memória e barramentos.</p></section>
   {showGuide&&<aside><b>Como acompanhar</b><p>Use “Próxima micro-operação” para avançar uma ação por vez. O exemplo usa células de 12 bits, endereços de 8 bits, instruções com opcode de 4 bits e operando de 8 bits, além de endereçamento direto.</p></aside>}
-  <section><div className="sectionTitle"><div><small>01 / MEMÓRIA PRINCIPAL</small><h2>Programa e dados carregados</h2></div><label>ENDEREÇOS HEXADECIMAIS · CÉLULAS DE 12 BITS</label></div>
-   <div className="memoryGrid">{memory.map(cell=><div className={"memoryCell "+(cpu.rem===cell.address?"selected":"")} key={cell.address}><small>{cell.address.toString(16).toUpperCase().padStart(2,"0")}₁₆</small><code>{binary(cell.value,12).replace(/(.{4})/g,"$1 ").trim()}</code><span>{cell.kind==="instruction"?(names[decode(cell.value).opcode]??"OPCODE"):"DADO"}</span></div>)}</div>
+  <section><div className="sectionTitle"><div><small>01 / MEMÓRIA PRINCIPAL</small><h2>Programa e dados carregados</h2></div><label>ENDEREÇOS DECIMAIS · CÉLULAS DE 12 BITS</label></div>
+   <div className="memoryGrid">{memory.map(cell=><div className={"memoryCell "+(cpu.rem===cell.address?"selected":"")} key={cell.address}><small>{cell.address.toString().padStart(2,"0")}₁₀</small><code>{binary(cell.value,12).replace(/(.{4})/g,"$1 ").trim()}</code><span>{cell.kind==="instruction"?(names[decode(cell.value).opcode]??"OPCODE"):"DADO"}</span></div>)}</div>
   </section>
   <section><div className="sectionTitle"><div><small>02 / VISÃO INTERNA</small><h2>CPU e caminho dos dados</h2></div><label>UNIDADE CENTRAL DE PROCESSAMENTO</label></div>
    <div className="architecture">
-    <div className="panel memoryPanel"><h3>MEMÓRIA PRINCIPAL <b>MP</b></h3><p>Endereços e células</p><div className="memoryFocus">REM → {cpu.rem===null?"—":cpu.rem.toString(16).toUpperCase().padStart(2,"0")+"₁₆"}</div><small>Dados transferidos pelo barramento de dados.</small></div>
+    <div className="panel memoryPanel"><h3>MEMÓRIA PRINCIPAL <b>MP</b></h3><p>Endereços e células</p><div className="memoryFocus">REM → {cpu.rem===null?"—":cpu.rem.toString().padStart(2,"0")+"₁₀"}</div><small>Dados transferidos pelo barramento de dados.</small></div>
     <div className="bus"><span>CONTROLE</span><b>↔</b><span>ENDEREÇOS</span><b>↔</b><span>DADOS</span><b>↔</b></div>
     <div className="cpu"><h3>CPU <b>EM EXECUÇÃO</b></h3><div className="panel control"><h3>UNIDADE DE CONTROLE <b>UC</b></h3><p>{cpu.control}</p><small>Barramento de controle: {cpu.busControl}</small></div>
-     <div className="registers">{[["CI · CONTADOR DE INSTRUÇÕES",cpu.ci.toString(16).toUpperCase().padStart(2,"0")+"₁₆"],["REM · ENDEREÇO DE MEMÓRIA",cpu.rem===null?"—":cpu.rem.toString(16).toUpperCase().padStart(2,"0")+"₁₆"],["RI · INSTRUÇÃO",cpu.ri===null?"—":binary(cpu.ri,12)],["RDM · DADO DA MEMÓRIA",cpu.rdm===null?"—":binary(cpu.rdm,12)]].map(([label,value])=><div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+     <div className="registers">{[["CI · CONTADOR DE INSTRUÇÕES",cpu.ci.toString().padStart(2,"0")+"₁₀"],["REM · ENDEREÇO DE MEMÓRIA",cpu.rem===null?"—":cpu.rem.toString().padStart(2,"0")+"₁₀"],["RI · INSTRUÇÃO",cpu.ri===null?"—":binary(cpu.ri,12)],["RDM · DADO DA MEMÓRIA",cpu.rdm===null?"—":binary(cpu.rdm,12)]].map(([label,value])=><div className="panel" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
      <div className="bottom"><div className="panel"><h3>ULA <b>ARITMÉTICA / LÓGICA</b></h3><strong>{cpu.alu}</strong><p>Opcode decodificado: <b>{cpu.opcode}</b></p></div><div className="panel"><h3>REGISTRADOR ACC</h3><strong>{binary(cpu.acc,12)}</strong><p>Valor decimal: <b>{cpu.acc}</b></p></div></div>
     </div>
    </div>
